@@ -130,7 +130,7 @@ Use phase checklists to track your development progress. Choose the checklist th
 - [x] T01-M: `TodoListDbContext` is created, configured in the application config file, and registered in the dependency injection container.
 - [x] T01-M: Initial database migration is created and applied successfully.
 - [x] T01-M: Initial data seed is added for all entities (at least 3 records per table).
-- [ ] All changes are committed and pushed to the remote repository.
+- [x] All changes are committed and pushed to the remote repository.
 - [x] The solution builds without errors.
 
 #### Phase 1: Basic Infrastructure & EP01

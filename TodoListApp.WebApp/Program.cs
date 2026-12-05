@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.WebApp.Data;
+using TodoListApp.WebApp.Data.Repositories;
+using TodoListApp.WebApp.Services;
 
 namespace TodoListApp.WebApp;
 
@@ -23,6 +25,10 @@ internal static class Program
         _ = builder.Services.AddDbContext<TodoListDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("TodoListDb")));
 
+        _ = builder.Services.AddScoped<ITodoListRepository, TodoListRepository>();
+        _ = builder.Services.AddSingleton<ICurrentUserService, DemoCurrentUserService>();
+        _ = builder.Services.AddScoped<ITodoListDatabaseService, TodoListDatabaseService>();
+
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.
@@ -34,6 +40,7 @@ internal static class Program
             _ = app.UseHsts();
         }
 
+        _ = app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
         _ = app.UseHttpsRedirection();
         _ = app.UseRouting();
 

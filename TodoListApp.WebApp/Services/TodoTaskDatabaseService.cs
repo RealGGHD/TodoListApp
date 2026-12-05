@@ -112,10 +112,56 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
     }
 
     /// <inheritdoc/>
+    public async Task<IReadOnlyList<TodoTask>> GetAssignedAsync(
+        TaskStatusFilter statusFilter,
+        TaskSortField sortBy,
+        bool descending,
+        CancellationToken cancellationToken = default)
+    {
+        var userId = this.currentUser.UserId;
+        var entities = await this.taskRepository.GetAssignedAsync(userId, GetStatuses(statusFilter), sortBy, descending, cancellationToken);
+        return entities
+            .Select(e => this.ToModel(e, e.TodoList!, TodoListAccessRules.GetAccess(e.TodoList!, userId)))
+            .ToList();
+    }
+
+    /// <inheritdoc/>
+    public async Task ChangeStatusAsync(int id, TodoTaskStatus status, CancellationToken cancellationToken = default)
+    {
+        if (!Enum.IsDefined(status))
+        {
+            throw new ArgumentOutOfRangeException(nameof(status), status, "Unknown task status.");
+        }
+
+        var entity = await this.LoadTaskAsync(id, cancellationToken);
+        var access = TodoListAccessRules.GetAccess(entity.TodoList!, this.currentUser.UserId);
+        if (access < EditTasksAccess && !this.IsAssignedToCurrentUser(entity))
+        {
+            throw new AccessDeniedException($"The current user is not allowed to change the status of the task with ID {id}.");
+        }
+
+        entity.Status = status;
+        await this.taskRepository.UpdateAsync(entity, cancellationToken);
+    }
+
+    /// <inheritdoc/>
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var entity = await this.LoadEditableTaskAsync(id, cancellationToken);
         await this.taskRepository.DeleteAsync(entity, cancellationToken);
+    }
+
+    private static TodoTaskStatus[] GetStatuses(TaskStatusFilter statusFilter)
+    {
+        return statusFilter switch
+        {
+            TaskStatusFilter.Active => new[] { TodoTaskStatus.NotStarted, TodoTaskStatus.InProgress },
+            TaskStatusFilter.NotStarted => new[] { TodoTaskStatus.NotStarted },
+            TaskStatusFilter.InProgress => new[] { TodoTaskStatus.InProgress },
+            TaskStatusFilter.Completed => new[] { TodoTaskStatus.Completed },
+            TaskStatusFilter.All => new[] { TodoTaskStatus.NotStarted, TodoTaskStatus.InProgress, TodoTaskStatus.Completed },
+            _ => throw new ArgumentOutOfRangeException(nameof(statusFilter), statusFilter, "Unknown status filter."),
+        };
     }
 
     private TodoTask ToModel(TodoTaskEntity entity, TodoListEntity list, TodoListAccess access)

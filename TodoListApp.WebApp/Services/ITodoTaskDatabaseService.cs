@@ -1,3 +1,5 @@
+using TodoListApp.WebApp.Data.Entities;
+using TodoListApp.WebApp.Data.Repositories;
 using TodoListApp.WebApp.Services.Models;
 
 namespace TodoListApp.WebApp.Services;
@@ -57,6 +59,31 @@ public interface ITodoTaskDatabaseService
     /// <exception cref="Exceptions.AccessDeniedException">The current user is not allowed to edit the task.</exception>
     /// <exception cref="ArgumentException">The new assignee cannot see the to-do list.</exception>
     Task UpdateAsync(TodoTask task, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the tasks assigned to the current user.
+    /// </summary>
+    /// <param name="statusFilter">Which tasks to get by their status.</param>
+    /// <param name="sortBy">The task property to sort by.</param>
+    /// <param name="descending"><see langword="true"/> to sort in descending order; otherwise, <see langword="false"/>.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The tasks assigned to the current user.</returns>
+    Task<IReadOnlyList<TodoTask>> GetAssignedAsync(
+        TaskStatusFilter statusFilter,
+        TaskSortField sortBy,
+        bool descending,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Changes the status of a task.
+    /// </summary>
+    /// <param name="id">The task identifier.</param>
+    /// <param name="status">The new task status.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>A task that represents the operation.</returns>
+    /// <exception cref="Exceptions.EntityNotFoundException">The task does not exist.</exception>
+    /// <exception cref="Exceptions.AccessDeniedException">The task is not assigned to the current user, and the user cannot edit the tasks of its to-do list.</exception>
+    Task ChangeStatusAsync(int id, TodoTaskStatus status, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Deletes a task.

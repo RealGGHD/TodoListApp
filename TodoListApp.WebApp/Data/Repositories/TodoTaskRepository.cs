@@ -33,6 +33,36 @@ public class TodoTaskRepository : ITodoTaskRepository
     }
 
     /// <inheritdoc/>
+    public async Task<IReadOnlyList<TodoTaskEntity>> GetAssignedAsync(
+        string assigneeId,
+        IReadOnlyCollection<TodoTaskStatus> statuses,
+        TaskSortField sortBy,
+        bool descending,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(statuses);
+
+        var query = this.context.Tasks
+            .AsNoTracking()
+            .Include(t => t.TodoList)
+            .ThenInclude(l => l!.Shares)
+            .Where(t => t.AssigneeId == assigneeId && statuses.Contains(t.Status));
+
+        IOrderedQueryable<TodoTaskEntity> ordered = sortBy switch
+        {
+            TaskSortField.Title => descending
+                ? query.OrderByDescending(t => t.Title)
+                : query.OrderBy(t => t.Title),
+            TaskSortField.DueDate => descending
+                ? query.OrderBy(t => t.DueDate == null).ThenByDescending(t => t.DueDate)
+                : query.OrderBy(t => t.DueDate == null).ThenBy(t => t.DueDate),
+            _ => throw new ArgumentOutOfRangeException(nameof(sortBy), sortBy, "Unknown sort field."),
+        };
+
+        return await ordered.ThenBy(t => t.Id).ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc/>
     public Task<TodoTaskEntity?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return this.context.Tasks

@@ -16,6 +16,22 @@ public interface ITodoTaskRepository
     Task<IReadOnlyList<TodoTaskEntity>> GetByTodoListAsync(int todoListId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets the tasks assigned to a user that have one of the given statuses.
+    /// </summary>
+    /// <param name="assigneeId">The identifier of the user the tasks are assigned to.</param>
+    /// <param name="statuses">The statuses of the tasks to get.</param>
+    /// <param name="sortBy">The task property to sort by.</param>
+    /// <param name="descending"><see langword="true"/> to sort in descending order; otherwise, <see langword="false"/>.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The tasks with their to-do lists and the list shares.</returns>
+    Task<IReadOnlyList<TodoTaskEntity>> GetAssignedAsync(
+        string assigneeId,
+        IReadOnlyCollection<TodoTaskStatus> statuses,
+        TaskSortField sortBy,
+        bool descending,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets a task by its identifier.
     /// </summary>
     /// <param name="id">The task identifier.</param>

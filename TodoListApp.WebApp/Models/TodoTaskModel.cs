@@ -94,12 +94,6 @@ public class TodoTaskModel
     public bool CanEdit { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the current user can change the task status.
-    /// </summary>
-    [BindNever]
-    public bool CanChangeStatus { get; set; }
-
-    /// <summary>
     /// Gets or sets the users the task can be assigned to, for the assignee drop-down list.
     /// </summary>
     [BindNever]
@@ -128,7 +122,6 @@ public class TodoTaskModel
             CreatedDate = task.CreatedDate,
             IsOverdue = task.IsOverdue,
             CanEdit = task.CanEdit,
-            CanChangeStatus = task.CanChangeStatus,
         };
     }
 

@@ -30,22 +30,26 @@
     <form class="sort-form" asp-action="Index" method="get">
         <input type="hidden" name="status" value="@Model.Status" />
         <label for="sortBy" class="form-label mb-0">Sort by</label>
-        <select id="sortBy" name="sortBy" class="form-select form-select-sm" data-autosubmit>
+        <select id="sortBy" name="sortBy" class="form-select form-select-sm">
             <option value="@TaskSortField.DueDate" selected="@(Model.SortBy == TaskSortField.DueDate)">Due date</option>
             <option value="@TaskSortField.Title" selected="@(Model.SortBy == TaskSortField.Title)">Name</option>
         </select>
-        <select name="descending" class="form-select form-select-sm" aria-label="Sort direction" data-autosubmit>
+        <select name="descending" class="form-select form-select-sm" aria-label="Sort direction">
             <option value="false" selected="@(!Model.Descending)">Ascending</option>
             <option value="true" selected="@Model.Descending">Descending</option>
         </select>
-        <button type="submit" class="btn btn-sm btn-outline-secondary js-hidden">Apply</button>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Apply</button>
     </form>
 </div>
 
 @if (Model.Tasks.Count == 0)
 {
     <div class="empty-state">
-        <p>There are no @AssignedTasksViewModel.GetFilterName(Model.Status).ToLowerInvariant() tasks assigned to you.</p>
+        <p>
+            @(Model.Status == TaskStatusFilter.All
+                ? "There are no tasks assigned to you."
+                : $"There are no {AssignedTasksViewModel.GetFilterName(Model.Status).ToLowerInvariant()} tasks assigned to you.")
+        </p>
     </div>
 }
 else
@@ -84,8 +88,8 @@ else
                                 <input type="hidden" name="sortBy" value="@Model.SortBy" />
                                 <input type="hidden" name="descending" value="@(Model.Descending ? "true" : "false")" />
                                 <select name="newStatus" class="form-select form-select-sm status-select @TaskStatusDisplay.GetCssClass(task.Status)"
-                                        aria-label="Status of @task.Title" asp-items="TaskStatusDisplay.GetOptions(task.Status)" data-autosubmit></select>
-                                <button type="submit" class="btn btn-sm btn-outline-primary js-hidden">Save</button>
+                                        aria-label="Status of @task.Title" asp-items="TaskStatusDisplay.GetOptions(task.Status)"></select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
                             </form>
                         </td>
                     </tr>

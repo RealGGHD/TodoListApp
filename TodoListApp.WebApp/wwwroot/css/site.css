@@ -253,10 +253,6 @@ body {
 }
 
 /* Assigned tasks */
-.js .js-hidden {
-  display: none;
-}
-
 .filter-bar {
   display: flex;
   flex-wrap: wrap;

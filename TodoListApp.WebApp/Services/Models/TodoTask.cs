@@ -68,11 +68,6 @@ public class TodoTask
     public bool CanEdit { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the current user can change the task status.
-    /// </summary>
-    public bool CanChangeStatus { get; set; }
-
-    /// <summary>
     /// Determines whether a task is overdue on a given day.
     /// </summary>
     /// <param name="dueDate">The task due date.</param>

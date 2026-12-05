@@ -77,7 +77,7 @@ public partial class TodoListController : Controller
     [HttpGet]
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
-        return await this.ShowManagePageAsync(id, cancellationToken);
+        return await this.ShowManagePageAsync(id, null, cancellationToken);
     }
 
     /// <summary>
@@ -100,8 +100,7 @@ public partial class TodoListController : Controller
 
         if (!this.ModelState.IsValid)
         {
-            model.CanManage = true;
-            return this.View(model);
+            return await this.ShowManagePageAsync(id, model, cancellationToken);
         }
 
         try
@@ -129,7 +128,7 @@ public partial class TodoListController : Controller
     [HttpGet]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        return await this.ShowManagePageAsync(id, cancellationToken);
+        return await this.ShowManagePageAsync(id, null, cancellationToken);
     }
 
     /// <summary>
@@ -174,7 +173,7 @@ public partial class TodoListController : Controller
     [LoggerMessage(Level = LogLevel.Warning, Message = "Access to to-do list {TodoListId} was denied.")]
     private static partial void LogTodoListAccessDenied(ILogger logger, int todoListId, Exception exception);
 
-    private async Task<IActionResult> ShowManagePageAsync(int id, CancellationToken cancellationToken)
+    private async Task<IActionResult> ShowManagePageAsync(int id, TodoListModel? enteredModel, CancellationToken cancellationToken)
     {
         try
         {
@@ -182,6 +181,14 @@ public partial class TodoListController : Controller
             if (!todoList.CanManage)
             {
                 return this.HandleAccessDenied(id, new AccessDeniedException($"The current user cannot manage the to-do list with ID {id}."));
+            }
+
+            if (enteredModel is not null)
+            {
+                // Show the form again with what the user entered and the validation errors.
+                enteredModel.Access = todoList.Access;
+                enteredModel.CanManage = true;
+                return this.View(enteredModel);
             }
 
             return this.View(TodoListModel.FromTodoList(todoList));

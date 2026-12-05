@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Services;
 using TodoListApp.WebApp.Services.Exceptions;
+using TodoListApp.WebApp.Services.Models;
 
 namespace TodoListApp.WebApp.Controllers;
 
@@ -77,12 +78,7 @@ public partial class TodoTaskController : Controller
     {
         return this.HandleErrorsAsync(todoListId, async () =>
         {
-            var todoList = await this.listService.GetByIdAsync(todoListId, cancellationToken);
-            if (todoList.Access < TodoTaskDatabaseService.EditTasksAccess)
-            {
-                throw new AccessDeniedException($"The current user cannot add tasks to the to-do list with ID {todoListId}.");
-            }
-
+            var todoList = await this.LoadListForNewTaskAsync(todoListId, cancellationToken);
             return this.View(new TodoTaskModel { TodoListId = todoListId, TodoListTitle = todoList.Title });
         });
     }
@@ -105,7 +101,7 @@ public partial class TodoTaskController : Controller
             model.TodoListId = todoListId;
             if (!this.ModelState.IsValid)
             {
-                var todoList = await this.listService.GetByIdAsync(todoListId, cancellationToken);
+                var todoList = await this.LoadListForNewTaskAsync(todoListId, cancellationToken);
                 model.TodoListTitle = todoList.Title;
                 return this.View(model);
             }
@@ -223,6 +219,17 @@ public partial class TodoTaskController : Controller
     [LoggerMessage(Level = LogLevel.Warning, Message = "Task {TaskId} was not saved: {Reason}")]
     private static partial void LogTaskRejected(ILogger logger, int taskId, string reason);
 
+    private async Task<TodoList> LoadListForNewTaskAsync(int todoListId, CancellationToken cancellationToken)
+    {
+        var todoList = await this.listService.GetByIdAsync(todoListId, cancellationToken);
+        if (todoList.Access < TodoTaskDatabaseService.EditTasksAccess)
+        {
+            throw new AccessDeniedException($"The current user cannot add tasks to the to-do list with ID {todoListId}.");
+        }
+
+        return todoList;
+    }
+
     private async Task<TodoTaskModel> LoadEditableAsync(int id, CancellationToken cancellationToken)
     {
         var task = await this.taskService.GetByIdAsync(id, cancellationToken);
@@ -256,7 +263,7 @@ public partial class TodoTaskController : Controller
             LogAccessDenied(this.logger, id, ex);
             return this.StatusCode(StatusCodes.Status403Forbidden);
         }
-        catch (ArgumentException ex)
+        catch (InvalidAssigneeException ex)
         {
             LogTaskRejected(this.logger, id, ex.Message);
             return this.BadRequest();

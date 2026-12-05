@@ -100,7 +100,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         var entity = await this.LoadEditableTaskAsync(task.Id, cancellationToken);
         if (!TodoListAccessRules.GetMemberIds(entity.TodoList!).Contains(task.AssigneeId, StringComparer.Ordinal))
         {
-            throw new ArgumentException("The task can only be assigned to a user who can see the to-do list.", nameof(task));
+            throw new InvalidAssigneeException("The task can only be assigned to a user who can see the to-do list.");
         }
 
         entity.Title = task.Title.Trim();
@@ -166,8 +166,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
     private TodoTask ToModel(TodoTaskEntity entity, TodoListEntity list, TodoListAccess access)
     {
-        var today = DateOnly.FromDateTime(this.timeProvider.GetUtcNow().UtcDateTime);
-        var canEdit = access >= EditTasksAccess;
+        var today = DateOnly.FromDateTime(this.timeProvider.GetLocalNow().DateTime);
         return new TodoTask
         {
             Id = entity.Id,
@@ -181,8 +180,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             TodoListId = list.Id,
             TodoListTitle = list.Title,
             IsOverdue = TodoTask.CheckOverdue(entity.DueDate, entity.Status, today),
-            CanEdit = canEdit,
-            CanChangeStatus = canEdit || this.IsAssignedToCurrentUser(entity),
+            CanEdit = access >= EditTasksAccess,
         };
     }
 

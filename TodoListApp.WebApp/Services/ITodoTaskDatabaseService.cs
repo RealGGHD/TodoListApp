@@ -57,7 +57,7 @@ public interface ITodoTaskDatabaseService
     /// <returns>A task that represents the operation.</returns>
     /// <exception cref="Exceptions.EntityNotFoundException">The task does not exist.</exception>
     /// <exception cref="Exceptions.AccessDeniedException">The current user is not allowed to edit the task.</exception>
-    /// <exception cref="ArgumentException">The new assignee cannot see the to-do list.</exception>
+    /// <exception cref="Exceptions.InvalidAssigneeException">The new assignee cannot see the to-do list.</exception>
     Task UpdateAsync(TodoTask task, CancellationToken cancellationToken = default);
 
     /// <summary>

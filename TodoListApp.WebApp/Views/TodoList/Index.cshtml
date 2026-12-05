@@ -23,7 +23,7 @@ else
             <li class="todo-list-card">
                 <div class="todo-list-card-body">
                     <h2 class="todo-list-card-title">
-                        @todoList.Title
+                        <a class="stretched-link-title" asp-controller="TodoTask" asp-action="Index" asp-route-todoListId="@todoList.Id">@todoList.Title</a>
                         @if (todoList.Access != TodoListAccess.Owner)
                         {
                             <span class="badge rounded-pill access-badge">Shared · @todoList.Access</span>

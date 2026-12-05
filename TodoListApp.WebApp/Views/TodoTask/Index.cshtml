@@ -1,0 +1,45 @@
+@model TodoListTasksViewModel
+@{
+    ViewData["Title"] = Model.TodoList.Title;
+}
+
+<nav class="breadcrumb-nav">
+    <a asp-controller="TodoList" asp-action="Index">My to-do lists</a> / <span>@Model.TodoList.Title</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h1>
+            @Model.TodoList.Title
+            @if (Model.TodoList.Access != TodoListAccess.Owner)
+            {
+                <span class="badge rounded-pill access-badge">Shared · @Model.TodoList.Access</span>
+            }
+        </h1>
+        @if (!string.IsNullOrEmpty(Model.TodoList.Description))
+        {
+            <p class="page-subtitle">@Model.TodoList.Description</p>
+        }
+    </div>
+    <div class="page-header-actions">
+        @if (Model.CanEditTasks)
+        {
+            <a class="btn btn-primary" asp-action="Create" asp-route-todoListId="@Model.TodoList.Id">+ New task</a>
+        }
+        @if (Model.TodoList.CanManage)
+        {
+            <a class="btn btn-outline-secondary" asp-controller="TodoList" asp-action="Edit" asp-route-id="@Model.TodoList.Id">Edit list</a>
+        }
+    </div>
+</div>
+
+@if (Model.Tasks.Count == 0)
+{
+    <div class="empty-state">
+        <p>There are no tasks in this to-do list yet.</p>
+    </div>
+}
+else
+{
+    <partial name="_TaskTable" model="Model.Tasks" />
+}

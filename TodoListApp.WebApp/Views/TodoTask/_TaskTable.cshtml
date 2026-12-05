@@ -1,0 +1,43 @@
+@model IReadOnlyList<TodoTaskModel>
+
+<div class="table-responsive">
+    <table class="table task-table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Task</th>
+                <th scope="col">Status</th>
+                <th scope="col">Due date</th>
+                <th scope="col">Assignee</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var task in Model)
+            {
+                <tr class="@(task.IsOverdue ? "task-overdue" : null) @(task.Status == TodoListApp.WebApp.Data.Entities.TodoTaskStatus.Completed ? "task-completed" : null)">
+                    <td>
+                        <a class="task-title-link" asp-controller="TodoTask" asp-action="Details" asp-route-id="@task.Id">@task.Title</a>
+                    </td>
+                    <td>
+                        <span class="status-badge @TaskStatusDisplay.GetCssClass(task.Status)">@TaskStatusDisplay.GetName(task.Status)</span>
+                    </td>
+                    <td>
+                        @DateDisplay.Format(task.DueDate)
+                        @if (task.IsOverdue)
+                        {
+                            <span class="overdue-badge" title="The due date has passed">Overdue</span>
+                        }
+                    </td>
+                    <td>@task.AssigneeName</td>
+                    <td class="text-end text-nowrap">
+                        @if (task.CanEdit)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" asp-controller="TodoTask" asp-action="Edit" asp-route-id="@task.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-controller="TodoTask" asp-action="Delete" asp-route-id="@task.Id">Delete</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

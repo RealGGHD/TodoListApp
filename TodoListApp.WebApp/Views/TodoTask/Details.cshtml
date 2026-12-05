@@ -1,0 +1,48 @@
+@model TodoTaskModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<nav class="breadcrumb-nav">
+    <a asp-controller="TodoList" asp-action="Index">My to-do lists</a> /
+    <a asp-action="Index" asp-route-todoListId="@Model.TodoListId">@Model.TodoListTitle</a> /
+    <span>@Model.Title</span>
+</nav>
+
+<div class="task-details @(Model.IsOverdue ? "task-overdue" : null)">
+    <div class="page-header">
+        <h1>@Model.Title</h1>
+        @if (Model.CanEdit)
+        {
+            <div class="page-header-actions">
+                <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+                <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
+            </div>
+        }
+    </div>
+
+    @if (Model.IsOverdue)
+    {
+        <div class="alert alert-danger" role="alert">This task is overdue: its due date has passed.</div>
+    }
+
+    <dl class="task-properties">
+        <dt>Status</dt>
+        <dd><span class="status-badge @TaskStatusDisplay.GetCssClass(Model.Status)">@TaskStatusDisplay.GetName(Model.Status)</span></dd>
+
+        <dt>Due date</dt>
+        <dd>@DateDisplay.Format(Model.DueDate)</dd>
+
+        <dt>Created</dt>
+        <dd>@DateDisplay.Format(Model.CreatedDate)</dd>
+
+        <dt>Assignee</dt>
+        <dd>@Model.AssigneeName</dd>
+
+        <dt>To-do list</dt>
+        <dd><a asp-action="Index" asp-route-todoListId="@Model.TodoListId">@Model.TodoListTitle</a></dd>
+
+        <dt>Description</dt>
+        <dd class="task-description">@(string.IsNullOrEmpty(Model.Description) ? "No description." : Model.Description)</dd>
+    </dl>
+</div>

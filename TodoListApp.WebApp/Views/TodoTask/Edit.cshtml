@@ -1,0 +1,41 @@
+@model TodoTaskModel
+@{
+    ViewData["Title"] = "Edit task";
+}
+
+<nav class="breadcrumb-nav">
+    <a asp-controller="TodoList" asp-action="Index">My to-do lists</a> /
+    <a asp-action="Index" asp-route-todoListId="@Model.TodoListId">@Model.TodoListTitle</a> /
+    <span>Edit task</span>
+</nav>
+
+<div class="form-page">
+    <h1>@ViewData["Title"]</h1>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_TaskForm" model="Model" />
+
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" asp-items="TaskStatusDisplay.GetOptions(Model.Status)" class="form-select"></select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="AssigneeId" class="form-label"></label>
+                <select asp-for="AssigneeId" asp-items="Model.AssigneeOptions" class="form-select"></select>
+                <span asp-validation-for="AssigneeId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

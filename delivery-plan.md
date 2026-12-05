@@ -141,7 +141,7 @@ Use phase checklists to track your development progress. Choose the checklist th
 
 #### Phase 2: EP02 and EP03
 
-- [ ] T03-M: Implement [Epic 2 (EP02): Tasks](user-stories.md#epic-2-ep02-tasks) functionality in the *TodoListApp.WebApp* application.
+- [x] T03-M: Implement [Epic 2 (EP02): Tasks](user-stories.md#epic-2-ep02-tasks) functionality in the *TodoListApp.WebApp* application.
 - [ ] T04-M: Implement [Epic 3 (EP03): Assigned Tasks](user-stories.md#epic-3-ep03-assigned-tasks) functionality in the *TodoListApp.WebApp* application.
 - [ ] All changes are committed and pushed to the remote repository.
 - [ ] There are no major or critical issues or blockers found during building the solution.

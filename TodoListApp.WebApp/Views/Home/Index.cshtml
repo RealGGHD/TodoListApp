@@ -5,4 +5,8 @@
 <div class="text-center">
     <h1 class="display-4">To-do List</h1>
     <p class="lead">Organize your to-do lists and tasks, tag them, comment on them and share them with other users.</p>
+    <div class="home-actions">
+        <a class="btn btn-primary btn-lg" asp-controller="TodoList" asp-action="Index">My to-do lists</a>
+        <a class="btn btn-outline-primary btn-lg" asp-controller="AssignedTasks" asp-action="Index">Tasks assigned to me</a>
+    </div>
 </div>

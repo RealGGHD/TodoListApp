@@ -1,0 +1,96 @@
+@using TodoListApp.WebApp.Data.Repositories
+@model AssignedTasksViewModel
+@{
+    ViewData["Title"] = "Assigned to me";
+    var filters = Enum.GetValues<TaskStatusFilter>();
+}
+
+<div class="page-header">
+    <h1>@ViewData["Title"]</h1>
+</div>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="status">
+        @statusMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="filter-bar">
+    <nav class="status-tabs" aria-label="Filter by status">
+        @foreach (var filter in filters)
+        {
+            <a class="status-tab @(filter == Model.Status ? "active" : null)"
+               aria-current="@(filter == Model.Status ? "page" : null)"
+               asp-action="Index" asp-route-status="@filter" asp-route-sortBy="@Model.SortBy" asp-route-descending="@Model.Descending">@AssignedTasksViewModel.GetFilterName(filter)</a>
+        }
+    </nav>
+
+    <form class="sort-form" asp-action="Index" method="get">
+        <input type="hidden" name="status" value="@Model.Status" />
+        <label for="sortBy" class="form-label mb-0">Sort by</label>
+        <select id="sortBy" name="sortBy" class="form-select form-select-sm" data-autosubmit>
+            <option value="@TaskSortField.DueDate" selected="@(Model.SortBy == TaskSortField.DueDate)">Due date</option>
+            <option value="@TaskSortField.Title" selected="@(Model.SortBy == TaskSortField.Title)">Name</option>
+        </select>
+        <select name="descending" class="form-select form-select-sm" aria-label="Sort direction" data-autosubmit>
+            <option value="false" selected="@(!Model.Descending)">Ascending</option>
+            <option value="true" selected="@Model.Descending">Descending</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-secondary js-hidden">Apply</button>
+    </form>
+</div>
+
+@if (Model.Tasks.Count == 0)
+{
+    <div class="empty-state">
+        <p>There are no @AssignedTasksViewModel.GetFilterName(Model.Status).ToLowerInvariant() tasks assigned to you.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table task-table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">To-do list</th>
+                    <th scope="col">Due date</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var task in Model.Tasks)
+                {
+                    <tr class="@(task.IsOverdue ? "task-overdue" : null) @(task.Status == TodoListApp.WebApp.Data.Entities.TodoTaskStatus.Completed ? "task-completed" : null)">
+                        <td>
+                            <a class="task-title-link" asp-controller="TodoTask" asp-action="Details" asp-route-id="@task.Id">@task.Title</a>
+                        </td>
+                        <td>
+                            <a class="text-muted" asp-controller="TodoTask" asp-action="Index" asp-route-todoListId="@task.TodoListId">@task.TodoListTitle</a>
+                        </td>
+                        <td>
+                            @DateDisplay.Format(task.DueDate)
+                            @if (task.IsOverdue)
+                            {
+                                <span class="overdue-badge" title="The due date has passed">Overdue</span>
+                            }
+                        </td>
+                        <td>
+                            <form class="status-form" asp-action="ChangeStatus" method="post">
+                                <input type="hidden" name="id" value="@task.Id" />
+                                <input type="hidden" name="status" value="@Model.Status" />
+                                <input type="hidden" name="sortBy" value="@Model.SortBy" />
+                                <input type="hidden" name="descending" value="@(Model.Descending ? "true" : "false")" />
+                                <select name="newStatus" class="form-select form-select-sm status-select @TaskStatusDisplay.GetCssClass(task.Status)"
+                                        aria-label="Status of @task.Title" asp-items="TaskStatusDisplay.GetOptions(task.Status)" data-autosubmit></select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary js-hidden">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

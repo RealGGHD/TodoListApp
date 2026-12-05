@@ -251,3 +251,77 @@ body {
 .form-control-date {
   max-width: 14rem;
 }
+
+/* Assigned tasks */
+.js .js-hidden {
+  display: none;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: #f1f3f5;
+  border-radius: 0.5rem;
+}
+
+.status-tab {
+  padding: 0.3rem 0.8rem;
+  border-radius: 0.4rem;
+  font-size: 0.9rem;
+  color: #495057;
+  text-decoration: none;
+}
+
+.status-tab:hover {
+  color: #212529;
+  background: #e2e6ea;
+}
+
+.status-tab.active {
+  color: #fff;
+  background: #258cfb;
+}
+
+.sort-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.sort-form .form-select {
+  width: auto;
+}
+
+.status-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.status-select {
+  width: auto;
+  min-width: 9rem;
+  font-weight: 600;
+  border: none;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}

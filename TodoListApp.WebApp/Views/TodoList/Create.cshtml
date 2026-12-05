@@ -1,0 +1,21 @@
+@model TodoListModel
+@{
+    ViewData["Title"] = "New to-do list";
+}
+
+<div class="form-page">
+    <h1>@ViewData["Title"]</h1>
+
+    <form asp-action="Create" method="post">
+        <partial name="_TodoListForm" model="Model" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a class="btn btn-link" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

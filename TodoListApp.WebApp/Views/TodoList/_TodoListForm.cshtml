@@ -1,0 +1,15 @@
+@model TodoListModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" maxlength="@TodoListModel.TitleMaxLength" autofocus />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="4" maxlength="@TodoListModel.DescriptionMaxLength"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>

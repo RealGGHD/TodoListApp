@@ -1,0 +1,47 @@
+@model IReadOnlyList<TodoListModel>
+@{
+    ViewData["Title"] = "My to-do lists";
+}
+
+<div class="page-header">
+    <h1>@ViewData["Title"]</h1>
+    <a class="btn btn-primary" asp-action="Create">+ New to-do list</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <p>You have no to-do lists yet.</p>
+        <a class="btn btn-outline-primary" asp-action="Create">Create your first to-do list</a>
+    </div>
+}
+else
+{
+    <ul class="todo-list-cards">
+        @foreach (var todoList in Model)
+        {
+            <li class="todo-list-card">
+                <div class="todo-list-card-body">
+                    <h2 class="todo-list-card-title">
+                        @todoList.Title
+                        @if (todoList.Access != TodoListAccess.Owner)
+                        {
+                            <span class="badge rounded-pill access-badge">Shared · @todoList.Access</span>
+                        }
+                    </h2>
+                    @if (!string.IsNullOrEmpty(todoList.Description))
+                    {
+                        <p class="todo-list-card-description">@todoList.Description</p>
+                    }
+                </div>
+                @if (todoList.CanManage)
+                {
+                    <div class="todo-list-card-actions">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@todoList.Id">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@todoList.Id">Delete</a>
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+}

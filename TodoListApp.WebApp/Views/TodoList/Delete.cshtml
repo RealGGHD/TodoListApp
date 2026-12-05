@@ -1,0 +1,25 @@
+@model TodoListModel
+@{
+    ViewData["Title"] = "Delete to-do list";
+}
+
+<div class="form-page">
+    <h1>@ViewData["Title"]</h1>
+
+    <div class="alert alert-warning">
+        <p class="mb-1">Delete <strong>@Model.Title</strong>?</p>
+        <p class="mb-0">All tasks in this to-do list will be deleted too. This cannot be undone.</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Description))
+    {
+        <p class="text-muted">@Model.Description</p>
+    }
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a class="btn btn-link" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

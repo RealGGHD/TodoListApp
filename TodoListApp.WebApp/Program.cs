@@ -28,6 +28,10 @@ internal static class Program
         _ = builder.Services.AddScoped<ITodoListRepository, TodoListRepository>();
         _ = builder.Services.AddSingleton<ICurrentUserService, DemoCurrentUserService>();
         _ = builder.Services.AddScoped<ITodoListDatabaseService, TodoListDatabaseService>();
+        _ = builder.Services.AddScoped<ITodoTaskRepository, TodoTaskRepository>();
+        _ = builder.Services.AddScoped<ITodoTaskDatabaseService, TodoTaskDatabaseService>();
+        _ = builder.Services.AddSingleton<IUserDirectory, DemoUserDirectory>();
+        _ = builder.Services.AddSingleton(TimeProvider.System);
 
         var app = builder.Build();
 

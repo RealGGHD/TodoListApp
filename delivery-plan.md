@@ -135,9 +135,9 @@ Use phase checklists to track your development progress. Choose the checklist th
 
 #### Phase 1: Basic Infrastructure & EP01
 
-- [ ] T02-M: Implement [Epic 1 (EP01): To-Do Lists](user-stories.md#epic-1-ep01-to-do-lists) functionality in the *TodoListApp.WebApp* application.
-- [ ] All changes are committed and pushed to the remote repository.
-- [ ] There are no major or critical issues or blockers found during building the solution.
+- [x] T02-M: Implement [Epic 1 (EP01): To-Do Lists](user-stories.md#epic-1-ep01-to-do-lists) functionality in the *TodoListApp.WebApp* application.
+- [x] All changes are committed and pushed to the remote repository.
+- [x] There are no major or critical issues or blockers found during building the solution.
 
 #### Phase 2: EP02 and EP03
 
